@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Student Academic Performance Dashboard</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; background: #f4f6f9; }
+    h1 { text-align: center; color: #1e3a8a; }
+    .container { display: flex; gap: 20px; flex-wrap: wrap; max-width: 900px; margin: auto; }
+    .box { flex: 1 1 350px; background: #fff; padding: 16px; border: 1px solid #cbd5e1; border-radius: 8px; }
+    .field { margin-bottom: 10px; }
+    input, select { width: 100%; padding: 6px; margin-top: 4px; box-sizing: border-box; }
+    input[type="radio"], input[type="checkbox"] { width: auto; }
+    button { padding: 10px 16px; background: #1d4ed8; color: #fff; border: none; border-radius: 6px; cursor: pointer; }
+    button:hover { background: #1e3a8a; }
+    #output { max-width: 900px; margin: 20px auto; padding: 16px; background: #eff6ff; border: 1px solid #cbd5e1; border-radius: 8px; }
+  </style>
+</head>
+<body>
+  <h1>Student Academic Performance Dashboard</h1>
+
+  <form class="container" onsubmit="calculate(event)">
+    <div class="box">
+      <div class="field"><label>Name <input id="name" type="text" placeholder="Student name" required></label></div>
+      <div class="field"><label>Student ID <input id="id" type="number" min="1" placeholder="ID" required></label></div>
+      <div class="field">
+        <label>Course
+          <select id="course" required>
+            <option value="B.Tech" selected>B.Tech</option>
+            <option value="BCA">BCA</option>
+            <option value="B.Sc">B.Sc</option>
+          </select>
+        </label>
+      </div>
+      <div class="field">
+        Gender:
+        <label><input type="radio" name="gender" value="Female" checked> Female</label>
+        <label><input type="radio" name="gender" value="Male"> Male</label>
+      </div>
+      <div class="field">
+        Subjects:
+        <label><input type="checkbox" name="sub" value="Math" checked> Math</label>
+        <label><input type="checkbox" name="sub" value="CS" checked> CS</label>
+        <label><input type="checkbox" name="sub" value="Physics" checked> Physics</label>
+      </div>
+    </div>
+
+    <div class="box">
+      <div class="field"><label>Subject 1 <input id="m1" type="number" min="0" max="100" required></label></div>
+      <div class="field"><label>Subject 2 <input id="m2" type="number" min="0" max="100" required></label></div>
+      <div class="field"><label>Subject 3 <input id="m3" type="number" min="0" max="100" required></label></div>
+      <button type="submit">Calculate</button>
+    </div>
+  </form>
+
+  <div id="output">Results will appear here.</div>
+
+  <script>
+    alert("Welcome to the Student Academic Performance Dashboard!");
+    let go = confirm("Calculate academic performance?");
+    let promptName = prompt("Enter student's name:");
+    if (promptName) document.getElementById("name").value = promptName;
+
+    function calculate(e) {
+      e.preventDefault();
+      let out = document.getElementById("output");
+      if (!go) return (out.textContent = "Cancelled.");
+
+      let name = document.getElementById("name").value;
+      let id = document.getElementById("id").value;
+      let course = document.getElementById("course").value;
+      let gender = document.querySelector('input[name="gender"]:checked').value;
+      let subs = [...document.querySelectorAll('input[name="sub"]:checked')].map(x => x.value).join(", ");
+
+      let m1 = +document.getElementById("m1").value;
+      let m2 = +document.getElementById("m2").value;
+      let m3 = +document.getElementById("m3").value;
+
+      if ([m1, m2, m3].some(m => m < 0 || m > 100 || isNaN(m))) {
+        out.innerHTML = "<b style='color:red'>Invalid marks! Enter 0-100.</b>";
+        return;
+      }
+
+      let total = m1 + m2 + m3;
+      let avg = total / 3;
+      let passed = m1 >= 40 && m2 >= 40 && m3 >= 40;
+      let grade = avg >= 90 ? "A+" : avg >= 80 ? "A" : avg >= 70 ? "B" : avg >= 60 ? "C" : avg >= 40 ? "D" : "Fail";
+      let status = passed ? (avg >= 40 ? "Eligible for next semester" : "Not eligible") : "Fail (Not eligible)";
+
+      out.innerHTML = `
+        <b>Name:</b> ${name} | <b>ID:</b> ${id} | <b>Course:</b> ${course} | <b>Gender:</b> ${gender}<br>
+        <b>Subjects:</b> ${subs || "None"}<br>
+        <b>Total:</b> ${total} | <b>Average:</b> ${avg.toFixed(2)} | <b>Grade:</b> ${grade} | <b>Status:</b> ${status}
+      `;
+    }
+  </script>
+</body>
+</html>
